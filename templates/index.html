@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Peta Destinasi Pintar Bintan</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            blue: '#0284c7',
+                            teal: '#0f766e',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        .map-bg {
+            background-color: #f8fafc;
+            background-image:
+                linear-gradient(#e2e8f0 1.5px, transparent 1.5px),
+                linear-gradient(90deg, #e2e8f0 1.5px, transparent 1.5px);
+            background-size: 24px 24px;
+        }
+
+        .input-prefix {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #64748b;
+            font-weight: 500;
+        }
+
+        .prefix-input {
+            padding-left: 2.75rem;
+        }
+
+        .sidebar-slide {
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        @media (max-width: 767px) {
+            .sidebar-closed {
+                transform: translateX(-100%);
+            }
+
+            .sidebar-open {
+                transform: translateX(0);
+            }
+        }
+
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+
+<body class="bg-gray-100 h-screen w-screen overflow-hidden flex flex-col text-slate-800">
+
+    <nav
+        class="h-[65px] bg-white shadow-sm border-b border-gray-100 z-30 flex-shrink-0 flex items-center px-4 md:px-6 relative">
+
+        <div class="flex items-center">
+            <button id="mobile-menu-btn"
+                class="md:hidden text-gray-500 hover:text-brand-blue focus:outline-none p-2 mr-2 -ml-2 rounded-lg hover:bg-gray-50 transition-colors">
+                <i class="fa-solid fa-bars text-xl"></i>
+            </button>
+            <div class="font-bold text-xl text-brand-blue tracking-tight flex items-center gap-2.5 whitespace-nowrap">
+                <i class="fa-solid fa-map-location-dot"></i> Peta Bintan
+            </div>
+        </div>
+
+        <div class="flex-grow md:hidden"></div>
+
+        <div class="w-full max-w-[280px] sm:max-w-sm md:max-w-md ml-auto md:ml-12 lg:ml-20">
+            <div class="relative">
+                <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-gray-400">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                </div>
+                <input type="text" placeholder="Cari nama tempat..."
+                    class="block w-full pl-10 pr-4 py-2 border border-gray-200 rounded-full text-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-brand-blue focus:border-transparent bg-slate-50 transition-all font-medium text-slate-700 shadow-sm">
+            </div>
+        </div>
+    </nav>
+
+    <div id="mobile-overlay"
+        class="fixed inset-0 bg-black/40 z-20 hidden md:hidden transition-opacity opacity-0 backdrop-blur-sm"></div>
+
+    <main class="flex-1 flex flex-row overflow-hidden relative w-full h-full z-10">
+
+        <aside id="sidebar"
+            class="sidebar-slide sidebar-closed md:transform-none absolute top-0 left-0 md:relative z-30 md:z-0 w-[85%] max-w-[320px] md:w-[350px] md:max-w-none h-full bg-white border-r border-gray-200 flex flex-col overflow-y-auto no-scrollbar shadow-2xl md:shadow-none hidden md:flex">
+
+            <div class="p-6 md:p-7 flex-1 flex flex-col">
+                <div class="flex items-center justify-between md:hidden mb-6">
+                    <span class="font-bold text-gray-800"><i class="fa-solid fa-sliders mr-2"></i> Menu Filter</span>
+                    <button id="close-sidebar"
+                        class="text-gray-400 hover:text-gray-700 bg-gray-50 hover:bg-gray-100 p-2 rounded-lg transition-colors border border-gray-100">
+                        <i class="fa-solid fa-xmark text-lg leading-none"></i>
+                    </button>
+                </div>
+
+                <!-- Title Section -->
+                <!-- <div class="mb-6 md:mb-8 hidden md:block">
+                    <h2 class="text-lg font-bold text-gray-800 flex items-center gap-2">
+                        Filter Rekomendasi AI
+                    </h2>
+                    <p class="text-[11px] text-brand-teal mt-1.5 font-bold bg-brand-teal/10 px-2.5 py-1.5 rounded-lg inline-flex items-center uppercase tracking-wide border border-brand-teal/20">
+                        <i class="fa-solid fa-wand-magic-sparkles mr-1.5"></i> Hindari keramaian, temukan hidden gem
+                    </p>
+                </div> -->
+
+                <div class="mb-6 md:hidden">
+                    <p
+                        class="text-[11px] text-brand-teal font-bold bg-brand-teal/10 px-2.5 py-1.5 rounded-lg inline-flex items-center uppercase tracking-wide border border-brand-teal/20">
+                        <i class="fa-solid fa-wand-magic-sparkles mr-1.5"></i> Hindari keramaian, temukan hidden gem
+                    </p>
+                </div>
+
+                <form id="filter-form" class="space-y-6 flex-1 flex flex-col">
+
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 mb-2">Kategori Destinasi</label>
+                        <div class="relative">
+                            <select
+                                class="block w-full pl-3.5 pr-10 py-3 text-sm border-gray-200 focus:outline-none focus:ring-2 focus:ring-brand-blue focus:border-transparent rounded-xl bg-slate-50 text-gray-700 appearance-none cursor-pointer font-medium border shadow-sm">
+                                <option value="pantai">Pantai</option>
+                                <option value="alam">Alam</option>
+                                <option value="budaya">Budaya</option>
+                                <option value="kuliner">Kuliner</option>
+                            </select>
+                            <div
+                                class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-gray-400">
+                                <i class="fa-solid fa-chevron-down text-xs"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 mb-2">Budget Maksimal</label>
+                        <div class="relative">
+                            <span class="input-prefix text-sm">Rp</span>
+                            <input type="number" placeholder="Contoh: 150000"
+                                class="block w-full prefix-input pr-4 py-3 text-sm border-gray-200 focus:outline-none focus:ring-2 focus:ring-brand-blue focus:border-transparent rounded-xl bg-slate-50 shadow-sm placeholder-gray-400 font-medium border">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 mb-3">Target Keramaian</label>
+                        <div class="space-y-2.5">
+                            <label
+                                class="flex items-center p-3.5 border border-gray-200 rounded-xl cursor-pointer hover:bg-slate-50 hover:border-brand-blue/50 transition-colors bg-white group shadow-sm">
+                                <input type="radio" name="keramaian" value="Sangat Sepi"
+                                    class="w-4 h-4 text-brand-blue bg-gray-100 border-gray-300 focus:ring-brand-blue focus:ring-2"
+                                    checked>
+                                <span class="ml-3 text-sm font-semibold text-gray-700 group-hover:text-brand-blue">Sepi
+                                    (< 20%)</span>
+                                        <i class="fa-solid fa-leaf ml-auto text-emerald-500 opacity-80"></i>
+                            </label>
+
+                            <label
+                                class="flex items-center p-3.5 border border-gray-200 rounded-xl cursor-pointer hover:bg-slate-50 hover:border-brand-blue/50 transition-colors bg-white group shadow-sm">
+                                <input type="radio" name="keramaian" value="Sedang"
+                                    class="w-4 h-4 text-brand-blue bg-gray-100 border-gray-300 focus:ring-brand-blue focus:ring-2">
+                                <span
+                                    class="ml-3 text-sm font-semibold text-gray-700 group-hover:text-brand-blue">Sedang
+                                    (20-50%)</span>
+                                <i class="fa-solid fa-users ml-auto text-amber-500 opacity-80"></i>
+                            </label>
+
+                            <label
+                                class="flex items-center p-3.5 border border-gray-200 rounded-xl cursor-pointer hover:bg-slate-50 hover:border-brand-blue/50 transition-colors bg-white group shadow-sm">
+                                <input type="radio" name="keramaian" value="Boleh Ramai"
+                                    class="w-4 h-4 text-brand-blue bg-gray-100 border-gray-300 focus:ring-brand-blue focus:ring-2">
+                                <span class="ml-3 text-sm font-semibold text-gray-700 group-hover:text-brand-blue">Boleh
+                                    Ramai (> 50%)</span>
+                                <i class="fa-solid fa-people-group ml-auto text-rose-500 opacity-80"></i>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="flex-grow"></div>
+
+                    <div class="pt-4 mt-auto">
+                        <button type="submit" id="apply-filter"
+                            class="w-full flex justify-center items-center py-4 px-4 rounded-xl shadow-lg shadow-brand-teal/20 text-sm font-bold text-white bg-brand-teal hover:bg-teal-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-brand-teal transition-all transform hover:-translate-y-0.5 relative overflow-hidden group">
+                            <span id="btn-text">Cari</span>
+                            <i id="btn-spin" class="fa-solid fa-spinner fa-spin hidden absolute right-6"></i>
+                        </button>
+                    </div>
+
+                </form>
+            </div>
+        </aside>
+
+
+
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+            const closeSidebarBtn = document.getElementById('close-sidebar');
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('mobile-overlay');
+
+            const openSidebar = () => {
+                sidebar.classList.remove('hidden');
+                setTimeout(() => {
+                    sidebar.classList.remove('sidebar-closed');
+                    sidebar.classList.add('sidebar-open');
+
+                    overlay.classList.remove('hidden');
+                    setTimeout(() => overlay.classList.remove('opacity-0'), 10);
+                }, 10);
+            };
+
+            const closeSidebar = () => {
+                sidebar.classList.remove('sidebar-open');
+                sidebar.classList.add('sidebar-closed');
+
+                overlay.classList.add('opacity-0');
+
+                setTimeout(() => {
+                    overlay.classList.add('hidden');
+                    if (window.innerWidth < 768) {
+                        sidebar.classList.add('hidden');
+                    }
+                }, 300);
+            };
+
+            mobileMenuBtn.addEventListener('click', openSidebar);
+            closeSidebarBtn.addEventListener('click', closeSidebar);
+            overlay.addEventListener('click', closeSidebar);
+
+            window.addEventListener('resize', () => {
+                if (window.innerWidth >= 768) {
+                    // Force desktop state
+                    sidebar.classList.remove('hidden', 'sidebar-closed', 'sidebar-open');
+                    overlay.classList.add('hidden', 'opacity-0');
+                } else {
+
+                    if (!sidebar.classList.contains('sidebar-open')) {
+                        sidebar.classList.add('hidden', 'sidebar-closed');
+                    }
+                }
+            });
+
+            const form = document.getElementById('filter-form');
+            const btnText = document.getElementById('btn-text');
+            const btnSpin = document.getElementById('btn-spin');
+            const applyBtn = document.getElementById('apply-filter');
+
+            form.addEventListener('submit', (e) => {
+                e.preventDefault();
+
+                btnText.textContent = 'Menganalisis...';
+                btnSpin.classList.remove('hidden');
+                applyBtn.disabled = true;
+                applyBtn.classList.add('cursor-wait', 'opacity-90');
+
+                setTimeout(() => {
+                    btnText.textContent = 'Terapkan Filter';
+                    btnSpin.classList.add('hidden');
+                    applyBtn.disabled = false;
+                    applyBtn.classList.remove('cursor-wait', 'opacity-90');
+
+                    if (window.innerWidth < 768) {
+                        closeSidebar();
+                    }
+
+                    console.log("Filter diterapkan!");
+                }, 800);
+            });
+        });
+    </script>
+</body>
+
+</html>
