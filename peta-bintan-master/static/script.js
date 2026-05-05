@@ -1,6 +1,3 @@
-/* static/script.js */
-
-// 1. Inisialisasi Peta Bintan
 const map = L.map("map").setView([1.1, 104.5], 10);
 
 L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
@@ -10,7 +7,6 @@ L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
 const markerGroup = L.layerGroup().addTo(map);
 let userMarker = null;
 
-// 2. Helper Fungsi untuk membuat Ikon Pin Kustom berdasarkan kategori
 function getCustomIcon(kategori) {
   let iconClass = "fa-location-dot";
   let bgColor = "bg-gray-500";
@@ -43,7 +39,6 @@ function getCustomIcon(kategori) {
   });
 }
 
-// 3. Fungsi merender Peta dengan Popup Mewah dan Pin Kustom
 function tampilkanDiPeta(dataLokasi) {
   markerGroup.clearLayers();
 
@@ -54,21 +49,18 @@ function tampilkanDiPeta(dataLokasi) {
 
   const bounds = [];
 
-  // DAFTAR GAMBAR ACAK DARI UNSPLASH (Tema: Tropis, Pantai, Alam)
   const unsplashFallbacks = [
-    "https://images.unsplash.com/photo-1540202404-b7111422ee51?w=400&h=200&fit=crop", // Pantai Lagoi vibes
-    "https://images.unsplash.com/photo-1498623116890-37e912163d5d?w=400&h=200&fit=crop", // Alam hijau
-    "https://images.unsplash.com/photo-1519046904884-53103b34b206?w=400&h=200&fit=crop", // Pasir pantai
-    "https://images.unsplash.com/photo-1506929562872-bb421503ef21?w=400&h=200&fit=crop", // Pemandangan laut
-    "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=400&h=200&fit=crop", // Tropis cerah
+    "https://images.unsplash.com/photo-1540202404-b7111422ee51?w=400&h=200&fit=crop",
+    "https://images.unsplash.com/photo-1498623116890-37e912163d5d?w=400&h=200&fit=crop",
+    "https://images.unsplash.com/photo-1519046904884-53103b34b206?w=400&h=200&fit=crop",
+    "https://images.unsplash.com/photo-1506929562872-bb421503ef21?w=400&h=200&fit=crop",
+    "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=400&h=200&fit=crop",
   ];
 
   dataLokasi.forEach((loc) => {
-    // Memilih satu gambar Unsplash secara konsisten berdasarkan ID lokasi
     const fallbackIndex = loc.id.charCodeAt(loc.id.length - 1) % unsplashFallbacks.length;
     const fallbackImage = unsplashFallbacks[fallbackIndex];
 
-    // Logika gambar: Pakai URL dari database, jika kosong pakai Unsplash acak
     let imgUrl = loc.gambar;
     if (!imgUrl || imgUrl === "None" || imgUrl.trim() === "") {
       imgUrl = fallbackImage;
@@ -82,7 +74,6 @@ function tampilkanDiPeta(dataLokasi) {
 
     const popupContent = `
             <div class="w-full flex flex-col">
-                <!-- Tambahkan properti onerror agar jika link mati, kembali ke gambar Unsplash -->
                 <img src="${imgUrl}" alt="${loc.nama}" onerror="this.onerror=null; this.src='${fallbackImage}';" class="w-full h-32 object-cover bg-slate-200">
                 <div class="p-4 flex flex-col">
                     <h3 class="font-bold text-base text-gray-800 leading-tight">${loc.nama}</h3>
@@ -122,14 +113,12 @@ function tampilkanDiPeta(dataLokasi) {
     
     marker.on('click', function(e) {
       if (window.selectingMapTarget) {
-        // Intercept click during Pinpoint Mode
-        setTimeout(() => map.closePopup(), 10); // Close the popup that Leaflet just opened
+        setTimeout(() => map.closePopup(), 10);
         
         window.selectingMapTarget.value = loc.nama;
         window.selectingMapTarget.dataset.lat = loc.lat;
         window.selectingMapTarget.dataset.lng = loc.lng;
 
-        // Reset UI
         document.querySelectorAll('.btn-pick-map').forEach(btn => {
           btn.textContent = "📍";
           btn.classList.replace("bg-blue-800", "bg-brand-blue");
@@ -147,7 +136,6 @@ function tampilkanDiPeta(dataLokasi) {
   }
 }
 
-// 4. Logika GPS Lokasi Saya
 document.getElementById("btn-lokasi").addEventListener("click", () => {
   if (!navigator.geolocation) {
     alert("Browser Anda tidak mendukung fitur lokasi GPS.");
@@ -188,7 +176,6 @@ document.getElementById("btn-lokasi").addEventListener("click", () => {
   );
 });
 
-// 5. Fungsi Pusat untuk Mengambil & Menyaring Data (Fetch)
 async function fetchDestinasi() {
   const selectedKategori = document.getElementById("kategori").value;
   const inputBudget = document.getElementById("budget").value;
@@ -248,10 +235,6 @@ async function fetchDestinasi() {
     mapLoading.classList.replace("flex", "hidden");
   }
 }
-
-// ==========================================
-// FUNGSI ITINERARY (RENCANA PERJALANAN)
-// ==========================================
 
 async function loadItinerary() {
   try {
@@ -325,7 +308,6 @@ async function removeFromItinerary(id) {
   }
 }
 
-// 6. Event Listeners untuk Interaksi UI
 document.addEventListener("DOMContentLoaded", () => {
   const mobileMenuBtn = document.getElementById("mobile-menu-btn");
   const closeSidebarBtn = document.getElementById("close-sidebar");
@@ -383,9 +365,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
   loadItinerary();
 
-  // ==========================================
-  // LOGIKA MULTI-STOP ROUTE PLANNER
-  // ==========================================
   let routePlannerControl = null;
   window.selectingMapTarget = null;
   let customMapMarkers = [];
@@ -522,9 +501,6 @@ document.addEventListener("DOMContentLoaded", () => {
           return;
         }
 
-        // ==========================================
-        // AUTO-OPTIMIZATION (NEAREST NEIGHBOR)
-        // ==========================================
         const sortedWaypoints = [startPoint];
         let currentPoint = startPoint;
 
