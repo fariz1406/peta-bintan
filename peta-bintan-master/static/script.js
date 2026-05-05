@@ -97,16 +97,15 @@ function tampilkanDiPeta(dataLokasi) {
                         <span>Status: <b class="text-gray-800">${loc.keramaian}</b></span>
                     </div>
                     
-                    ${
-                      loc.info_live
-                        ? `
+                    ${loc.info_live
+        ? `
                     <div class="mt-2 text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-100 rounded px-2.5 py-1.5 flex items-center gap-1.5 w-max">
                         <i class="fa-solid fa-satellite-dish animate-pulse"></i>
                         <span>Live: ${loc.info_live}</span>
                     </div>
                     `
-                        : ""
-                    }
+        : ""
+      }
                     
                     <button onclick="saveToItinerary('${loc.id}')" class="mt-4 block w-full text-center bg-white border border-brand-teal text-brand-teal hover:bg-teal-50 font-bold py-2.5 rounded-lg transition-colors text-sm shadow-sm">
                         <i class="fa-regular fa-heart mr-1.5"></i> Simpan ke Rencana
@@ -120,6 +119,25 @@ function tampilkanDiPeta(dataLokasi) {
         `;
 
     const marker = L.marker([loc.lat, loc.lng], { icon: getCustomIcon(loc.kategori) }).bindPopup(popupContent);
+    
+    marker.on('click', function(e) {
+      if (window.selectingMapTarget) {
+        // Intercept click during Pinpoint Mode
+        setTimeout(() => map.closePopup(), 10); // Close the popup that Leaflet just opened
+        
+        window.selectingMapTarget.value = loc.nama;
+        window.selectingMapTarget.dataset.lat = loc.lat;
+        window.selectingMapTarget.dataset.lng = loc.lng;
+
+        // Reset UI
+        document.querySelectorAll('.btn-pick-map').forEach(btn => {
+          btn.textContent = "📍";
+          btn.classList.replace("bg-blue-800", "bg-brand-blue");
+        });
+        window.selectingMapTarget = null;
+      }
+    });
+
     markerGroup.addLayer(marker);
     bounds.push([loc.lat, loc.lng]);
   });
@@ -217,6 +235,9 @@ async function fetchDestinasi() {
 
     window.currentDestinations = filteredData;
     tampilkanDiPeta(filteredData);
+    if (typeof window.updateRouteDestinations === "function") {
+      window.updateRouteDestinations(filteredData);
+    }
   } catch (error) {
     console.error("Terjadi kesalahan:", error);
   } finally {
@@ -363,137 +384,227 @@ document.addEventListener("DOMContentLoaded", () => {
   loadItinerary();
 
   // ==========================================
-  // LOGIKA ROUTE BUFFERING (SEARCH ALONG ROUTE)
+  // LOGIKA MULTI-STOP ROUTE PLANNER
   // ==========================================
-  let startPoint = null;
-  let endPoint = null;
-  let selectingMode = null;
-  let routingControl = null;
-  let startMarker = null;
-  let endMarker = null;
-  const BUFFER_RADIUS_METERS = 200;
-
-  const btnSetStart = document.getElementById("btn-set-start");
-  const btnSetEnd = document.getElementById("btn-set-end");
-  const inputStart = document.getElementById("start-input");
-  const inputEnd = document.getElementById("end-input");
-
-  if (btnSetStart) {
-    btnSetStart.addEventListener("click", () => {
-      selectingMode = "start";
-      btnSetStart.textContent = "Memilih...";
-      btnSetStart.classList.replace("bg-brand-blue", "bg-blue-800");
-    });
-  }
-
-  if (btnSetEnd) {
-    btnSetEnd.addEventListener("click", () => {
-      selectingMode = "end";
-      btnSetEnd.textContent = "Memilih...";
-      btnSetEnd.classList.replace("bg-brand-blue", "bg-blue-800");
-    });
-  }
+  let routePlannerControl = null;
+  window.selectingMapTarget = null;
+  let customMapMarkers = [];
 
   map.on("click", function (e) {
-    if (selectingMode === "start") {
-      startPoint = e.latlng;
-      inputStart.value = `${startPoint.lat.toFixed(5)}, ${startPoint.lng.toFixed(5)}`;
+    if (window.selectingMapTarget) {
+      const lat = e.latlng.lat;
+      const lng = e.latlng.lng;
+      window.selectingMapTarget.value = `Custom Location (${lat.toFixed(5)}, ${lng.toFixed(5)})`;
+      window.selectingMapTarget.dataset.lat = lat;
+      window.selectingMapTarget.dataset.lng = lng;
 
-      if (startMarker) map.removeLayer(startMarker);
-      startMarker = L.marker(startPoint, { title: "Titik Awal" }).addTo(map);
+      const marker = L.marker([lat, lng], { title: "Custom Location" }).addTo(map);
+      customMapMarkers.push(marker);
 
-      selectingMode = null;
-      btnSetStart.textContent = "Pilih";
-      btnSetStart.classList.replace("bg-blue-800", "bg-brand-blue");
-    } else if (selectingMode === "end") {
-      endPoint = e.latlng;
-      inputEnd.value = `${endPoint.lat.toFixed(5)}, ${endPoint.lng.toFixed(5)}`;
-
-      if (endMarker) map.removeLayer(endMarker);
-      endMarker = L.marker(endPoint, { title: "Titik Tujuan" }).addTo(map);
-
-      selectingMode = null;
-      btnSetEnd.textContent = "Pilih";
-      btnSetEnd.classList.replace("bg-blue-800", "bg-brand-blue");
+      document.querySelectorAll('.btn-pick-map').forEach(btn => {
+        btn.textContent = "📍";
+        btn.classList.replace("bg-blue-800", "bg-brand-blue");
+      });
+      window.selectingMapTarget = null;
     }
   });
 
-  const btnCalculate = document.getElementById("btn-calculate");
-  if (btnCalculate) {
-    btnCalculate.addEventListener("click", () => {
-      if (!startPoint || !endPoint) {
-        alert("Silakan pilih Titik Awal dan Titik Tujuan di peta terlebih dahulu.");
-        return;
+  document.addEventListener("click", (e) => {
+    const btn = e.target.closest('.btn-pick-map');
+    if (btn) {
+      const input = btn.previousElementSibling;
+      if (input) {
+        window.selectingMapTarget = input;
+        document.querySelectorAll('.btn-pick-map').forEach(b => {
+          b.textContent = "📍";
+          b.classList.replace("bg-blue-800", "bg-brand-blue");
+        });
+        btn.textContent = "Memilih...";
+        btn.classList.replace("bg-brand-blue", "bg-blue-800");
       }
+    }
+  });
 
-      if (routingControl) {
-        map.removeControl(routingControl);
-      }
-
-      routingControl = L.Routing.control({
-        waypoints: [
-          L.latLng(startPoint.lat, startPoint.lng),
-          L.latLng(endPoint.lat, endPoint.lng),
-        ],
-        router: L.Routing.osrmv1({
-          serviceUrl: "https://router.project-osrm.org/route/v1",
-        }),
-        lineOptions: {
-          styles: [{ color: "#0284c7", opacity: 0.8, weight: 6 }],
-        },
-        createMarker: function () {
-          return null;
-        },
-        fitSelectedRoutes: true,
-        show: false,
-      }).addTo(map);
-
-      routingControl.on("routesfound", function (e) {
-        const route = e.routes[0];
-        const coordinates = route.coordinates;
-        terapkanFilterSpasial(coordinates);
-      });
+  const toggleLink = document.getElementById("toggle-route-planner");
+  const routePlannerContainer = document.getElementById("route-planner-container");
+  if (toggleLink && routePlannerContainer) {
+    toggleLink.addEventListener("click", (e) => {
+      e.preventDefault();
+      routePlannerContainer.classList.toggle("hidden");
     });
   }
 
-  function terapkanFilterSpasial(routeCoords) {
-    const lineStringCoords = routeCoords.map((coord) => [coord.lng, coord.lat]);
-    const routeLine = turf.lineString(lineStringCoords);
+    const btnAddDest = document.getElementById("btn-add-dest");
+    const dynamicDestContainer = document.getElementById("dynamic-destinations");
 
-    let foundCount = 0;
-    const destinationsInRadius = [];
+    if (btnAddDest && dynamicDestContainer) {
+      btnAddDest.addEventListener("click", () => {
+        const destCount = dynamicDestContainer.querySelectorAll('.destination-group').length + 1;
 
-    if (window.currentDestinations) {
-      window.currentDestinations.forEach((dest) => {
-        const pt = turf.point([dest.lng, dest.lat]);
-        const distance = turf.pointToLineDistance(pt, routeLine, { units: "meters" });
+        const groupDiv = document.createElement("div");
+        groupDiv.className = "destination-group animate-[fadeIn_0.3s_ease-out]";
 
-        if (distance <= BUFFER_RADIUS_METERS) {
-          foundCount++;
-          destinationsInRadius.push({ ...dest, distance: distance });
+        let optionsHtml = '<option value="">-- Pilih Destinasi --</option>';
+        if (window.currentDestinations) {
+          window.currentDestinations.forEach(dest => {
+            optionsHtml += `<option value="${dest.id}">${dest.nama}</option>`;
+          });
         }
+
+        groupDiv.innerHTML = `
+        <div class="flex justify-between items-end mb-1.5 mt-4">
+          <label class="block text-xs font-bold text-slate-700">Destinasi ${destCount}</label>
+          <button type="button" class="btn-remove-dest text-[10px] text-rose-500 hover:text-rose-700 font-bold"><i class="fa-solid fa-trash-can"></i> Hapus</button>
+        </div>
+        <div class="flex gap-2">
+          <input type="text" list="dest-list" placeholder="Cari atau pilih di peta"
+            class="route-input route-dest-input w-full px-3 py-2.5 bg-slate-50 border border-gray-200 rounded-xl text-xs text-gray-700 focus:outline-none focus:ring-2 focus:ring-brand-blue" autocomplete="off">
+          <button type="button" class="btn-pick-map bg-brand-blue text-white px-3 py-2.5 rounded-xl text-xs font-bold hover:bg-blue-700 transition shadow-sm whitespace-nowrap">📍</button>
+        </div>
+      `;
+
+        const removeBtn = groupDiv.querySelector('.btn-remove-dest');
+        removeBtn.addEventListener('click', () => {
+          groupDiv.remove();
+          updateDestinationLabels();
+        });
+
+        dynamicDestContainer.appendChild(groupDiv);
       });
     }
 
-    tampilkanDiPeta(destinationsInRadius);
-  }
+    function updateDestinationLabels() {
+      if (!dynamicDestContainer) return;
+      const groups = dynamicDestContainer.querySelectorAll('.destination-group');
+      groups.forEach((group, index) => {
+        const label = group.querySelector('label');
+        if (label) label.textContent = `Destinasi ${index + 1}`;
+      });
+    }
 
-  const btnResetRoute = document.getElementById("btn-reset-route");
-  if (btnResetRoute) {
-    btnResetRoute.addEventListener("click", () => {
-      if (routingControl) map.removeControl(routingControl);
-      if (startMarker) map.removeLayer(startMarker);
-      if (endMarker) map.removeLayer(endMarker);
+    const btnGenerateRoute = document.getElementById("btn-generate-route");
+    if (btnGenerateRoute) {
+      btnGenerateRoute.addEventListener("click", () => {
+        const startInput = document.getElementById("route-start-input");
+        const destInputs = document.querySelectorAll(".route-dest-input");
 
-      startPoint = null;
-      endPoint = null;
-      inputStart.value = "";
-      inputEnd.value = "";
+        const extractLatLng = (input) => {
+          const val = input.value.trim();
+          if (!val) return null;
 
-      if (window.currentDestinations) {
-        tampilkanDiPeta(window.currentDestinations);
+          if (input.dataset.lat && input.dataset.lng && val.startsWith("Custom Location")) {
+            return L.latLng(parseFloat(input.dataset.lat), parseFloat(input.dataset.lng));
+          }
+
+          if (window.currentDestinations) {
+            const dest = window.currentDestinations.find(d => d.nama.toLowerCase() === val.toLowerCase());
+            if (dest) {
+              return L.latLng(dest.lat, dest.lng);
+            }
+          }
+          return null;
+        };
+
+        const startPoint = extractLatLng(startInput);
+        if (!startPoint) {
+          alert("Silakan isi Titik Awal yang valid (dari list atau peta).");
+          return;
+        }
+
+        let unvisitedDests = [];
+        destInputs.forEach(input => {
+          const pt = extractLatLng(input);
+          if (pt) unvisitedDests.push(pt);
+        });
+
+        if (unvisitedDests.length === 0) {
+          alert("Silakan isi minimal 1 destinasi wisata yang valid.");
+          return;
+        }
+
+        // ==========================================
+        // AUTO-OPTIMIZATION (NEAREST NEIGHBOR)
+        // ==========================================
+        const sortedWaypoints = [startPoint];
+        let currentPoint = startPoint;
+
+        while (unvisitedDests.length > 0) {
+          let nearestIdx = 0;
+          let minDistance = Infinity;
+
+          for (let i = 0; i < unvisitedDests.length; i++) {
+            const destPoint = unvisitedDests[i];
+            const from = turf.point([currentPoint.lng, currentPoint.lat]);
+            const to = turf.point([destPoint.lng, destPoint.lat]);
+            const distance = turf.distance(from, to, { units: 'kilometers' });
+
+            if (distance < minDistance) {
+              minDistance = distance;
+              nearestIdx = i;
+            }
+          }
+
+          const nearestDest = unvisitedDests.splice(nearestIdx, 1)[0];
+          sortedWaypoints.push(nearestDest);
+          currentPoint = nearestDest;
+        }
+
+        if (routePlannerControl) {
+          map.removeControl(routePlannerControl);
+        }
+
+        routePlannerControl = L.Routing.control({
+          waypoints: sortedWaypoints,
+          router: L.Routing.osrmv1({
+            serviceUrl: "https://router.project-osrm.org/route/v1",
+          }),
+          lineOptions: {
+            styles: [{ color: "#0f766e", opacity: 0.8, weight: 6 }],
+          },
+          createMarker: function () {
+            return null;
+          },
+          fitSelectedRoutes: true,
+          show: false,
+        }).addTo(map);
+      });
+    }
+
+    const btnClearRoute = document.getElementById("btn-clear-route");
+    if (btnClearRoute) {
+      btnClearRoute.addEventListener("click", () => {
+        if (routePlannerControl) map.removeControl(routePlannerControl);
+        customMapMarkers.forEach(m => map.removeLayer(m));
+        customMapMarkers = [];
+
+        document.querySelectorAll(".route-input").forEach(input => {
+          input.value = "";
+          delete input.dataset.lat;
+          delete input.dataset.lng;
+        });
+
+        if (dynamicDestContainer) {
+          const groups = dynamicDestContainer.querySelectorAll('.destination-group');
+          for (let i = 1; i < groups.length; i++) {
+            groups[i].remove();
+          }
+        }
+
+        map.setView([1.1, 104.5], 10);
+      });
+    }
+
+    window.updateRouteDestinations = function (destinations) {
+      const dataList = document.getElementById("dest-list");
+      if (dataList && destinations) {
+        dataList.innerHTML = "";
+        destinations.forEach(dest => {
+          const opt = document.createElement("option");
+          opt.value = dest.nama;
+          dataList.appendChild(opt);
+        });
       }
-      map.setView([1.1, 104.5], 10);
-    });
-  }
-});
+    };
+
+  });
+

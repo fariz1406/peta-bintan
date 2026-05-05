@@ -164,9 +164,9 @@
 
               <label
                 class="flex items-center p-3.5 border border-gray-200 rounded-xl cursor-pointer hover:bg-slate-50 hover:border-brand-blue/50 transition-colors bg-white group shadow-sm">
-                <input type="radio" name="keramaian" value="Boleh Ramai"
+                <input type="radio" name="keramaian" value="Ramai"
                   class="w-4 h-4 text-brand-blue bg-gray-100 border-gray-300 focus:ring-brand-blue focus:ring-2" />
-                <span class="ml-3 text-sm font-semibold text-gray-700 group-hover:text-brand-blue">Boleh Ramai (>
+                <span class="ml-3 text-sm font-semibold text-gray-700 group-hover:text-brand-blue">Ramai (>
                   50%)</span>
                 <i class="fa-solid fa-people-group ml-auto text-rose-500 opacity-80"></i>
               </label>
@@ -193,50 +193,66 @@
             </button>
           </div>
         </form>
+
+        <div class="mt-8 pt-6 border-t border-gray-100 text-center">
+          <a href="#" id="toggle-route-planner"
+            class="text-[14px] font-bold text-brand-blue hover:text-blue-800 underline underline-offset-2 transition-colors">
+            Ingin mengunjungi lebih dari 1 tempat wisata? Klik di sini
+          </a>
+        </div>
+
+        <div id="route-planner-container" class="mt-4 hidden">
+          <h3 class="text-sm font-bold text-slate-700 uppercase tracking-wider flex items-center gap-2 mb-4">
+            <i class="fa-solid fa-route text-brand-blue"></i> Isi data bawah
+          </h3>
+          <div class="space-y-4">
+            <datalist id="dest-list"></datalist>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">Titik Awal (Mulai)</label>
+              <div class="flex gap-2">
+                <input type="text" id="route-start-input" list="dest-list" placeholder="Cari atau pilih di peta"
+                  class="route-input w-full px-3 py-2.5 bg-slate-50 border border-gray-200 rounded-xl text-xs text-gray-700 focus:outline-none focus:ring-2 focus:ring-brand-blue"
+                  autocomplete="off">
+                <button type="button"
+                  class="btn-pick-map bg-brand-blue text-white px-3 py-2.5 rounded-xl text-xs font-bold hover:bg-blue-700 transition shadow-sm whitespace-nowrap"
+                  data-target="route-start-input">📍</button>
+              </div>
+            </div>
+
+            <div id="dynamic-destinations" class="space-y-4">
+              <div class="destination-group">
+                <label class="block text-xs font-bold text-slate-700 mb-1.5 mt-4">Destinasi 1</label>
+                <div class="flex gap-2">
+                  <input type="text" list="dest-list" placeholder="Cari atau pilih di peta"
+                    class="route-input route-dest-input w-full px-3 py-2.5 bg-slate-50 border border-gray-200 rounded-xl text-xs text-gray-700 focus:outline-none focus:ring-2 focus:ring-brand-blue"
+                    autocomplete="off">
+                  <button type="button"
+                    class="btn-pick-map bg-brand-blue text-white px-3 py-2.5 rounded-xl text-xs font-bold hover:bg-blue-700 transition shadow-sm whitespace-nowrap">📍</button>
+                </div>
+              </div>
+            </div>
+
+            <button type="button" id="btn-add-dest"
+              class="w-full flex justify-center items-center py-2 px-4 rounded-xl border-2 border-dashed border-gray-300 text-xs font-bold text-gray-500 bg-gray-50 hover:bg-gray-100 hover:border-brand-blue hover:text-brand-blue focus:outline-none transition-all">
+              <i class="fa-solid fa-plus mr-1.5"></i> Tambah Destinasi
+            </button>
+
+            <button type="button" id="btn-generate-route"
+              class="w-full flex justify-center items-center py-3.5 px-4 mt-2 rounded-xl shadow-lg shadow-emerald-500/20 text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-emerald-600 transition-all transform hover:-translate-y-0.5 relative overflow-hidden group">
+              <i class="fa-solid fa-route mr-2"></i> Hitung Rute
+            </button>
+            <button type="button" id="btn-clear-route"
+              class="w-full flex justify-center items-center py-2.5 px-4 rounded-xl border border-gray-200 text-xs font-bold text-gray-600 bg-white hover:bg-gray-50 focus:outline-none transition-all mt-2">
+              Hapus Rute
+            </button>
+          </div>
+        </div>
       </div>
     </aside>
 
     <div class="flex-1 relative w-full h-full z-0">
       <div id="map" class="w-full h-full bg-slate-200"></div>
-
-      <!-- UI Overlay Route Buffering -->
-      <div
-        class="absolute top-4 left-4 z-[400] bg-white/90 backdrop-blur-md p-4 rounded-xl shadow-xl border border-gray-100 w-[280px] transition-all">
-        <h2 class="text-sm font-bold text-gray-800 mb-1">Cari Sepanjang Rute</h2>
-        <p class="text-[10px] text-gray-500 mb-3">Radius 200m dari rute perjalanan.</p>
-
-        <div class="mb-3">
-          <label class="block text-[10px] font-bold text-gray-700 uppercase tracking-wide mb-1">Titik Awal (A)</label>
-          <div class="flex gap-2">
-            <input type="text" id="start-input" placeholder="Klik 'Pilih' -> peta"
-              class="w-full px-2 py-1.5 bg-gray-50 border border-gray-200 rounded-lg text-xs text-gray-700 focus:outline-none focus:ring-2 focus:ring-brand-blue"
-              readonly>
-            <button id="btn-set-start" type="button"
-              class="bg-brand-blue text-white px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-blue-700 transition flex-shrink-0 shadow-sm">Pilih</button>
-          </div>
-        </div>
-
-        <div class="mb-3">
-          <label class="block text-[10px] font-bold text-gray-700 uppercase tracking-wide mb-1">Titik Tujuan (B)</label>
-          <div class="flex gap-2">
-            <input type="text" id="end-input" placeholder="Klik 'Pilih' -> peta"
-              class="w-full px-2 py-1.5 bg-gray-50 border border-gray-200 rounded-lg text-xs text-gray-700 focus:outline-none focus:ring-2 focus:ring-brand-blue"
-              readonly>
-            <button id="btn-set-end" type="button"
-              class="bg-brand-blue text-white px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-blue-700 transition flex-shrink-0 shadow-sm">Pilih</button>
-          </div>
-        </div>
-
-        <button id="btn-calculate" type="button"
-          class="w-full bg-emerald-600 text-white py-2 rounded-lg font-bold hover:bg-emerald-700 transition shadow-sm flex justify-center items-center gap-1.5 text-xs">
-          <i class="fa-solid fa-route"></i> Cari Rute
-        </button>
-
-        <button id="btn-reset-route" type="button"
-          class="w-full mt-2 bg-gray-100 text-gray-600 py-1.5 rounded-lg font-bold hover:bg-gray-200 transition text-[10px]">
-          Hapus Rute
-        </button>
-      </div>
 
       <button id="btn-lokasi"
         class="absolute bottom-6 right-6 z-[400] bg-white p-3.5 rounded-full shadow-xl border border-gray-200 text-slate-700 hover:text-brand-blue hover:bg-gray-50 focus:outline-none transition-all group"
