@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dasbor Admin - Peta Bintan</title>
+    <link rel="icon" href="https://cdn-icons-png.flaticon.com/512/854/854878.png" type="image/png" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <style>
+      body {
+        font-family: "Inter", sans-serif;
+      }
+    </style>
+  </head>
+  <body class="bg-slate-50 min-h-screen text-slate-800">
+    <nav class="bg-[#0f766e] text-white shadow-md sticky top-0 z-50">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex justify-between h-16 items-center">
+          <div class="flex items-center gap-3 font-bold text-xl tracking-tight">
+            <i class="fa-solid fa-shield-halved text-teal-200"></i>
+            <span>Dasbor Admin</span>
+          </div>
+          <div class="flex items-center gap-4">
+            <span class="text-sm font-medium text-teal-100 hidden sm:block">Halo, {{ nama_user }}</span>
+            <a href="/" class="text-sm font-bold bg-white/10 hover:bg-white/20 px-4 py-2 rounded-lg transition-colors flex items-center gap-2"> <i class="fa-solid fa-map"></i> Lihat Peta </a>
+          </div>
+        </div>
+      </div>
+    </nav>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col md:flex-row gap-8">
+      <div class="w-full md:w-1/3">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6 sticky top-24 transition-all duration-300" id="form-container">
+          <div class="mb-6">
+            <h2 id="form-title" class="text-lg font-bold text-gray-900"><i class="fa-solid fa-plus-circle text-[#0284c7] mr-2"></i>Tambah Tempat Baru</h2>
+            <p id="form-subtitle" class="text-xs text-gray-500 mt-1">Isi detail di bawah ini agar wisata baru langsung muncul di peta.</p>
+          </div>
+
+          <div id="alert-box" class="hidden mb-4 p-3 text-sm rounded-lg font-medium text-center"></div>
+
+          <form id="form-destinasi" class="space-y-4">
+            <input type="hidden" id="input-id" />
+
+            <div>
+              <label class="block text-xs font-bold text-gray-700 mb-1 uppercase tracking-wider">Nama Tempat Wisata</label>
+              <input
+                type="text"
+                id="input-nama"
+                required
+                placeholder="Contoh: Pantai Lagoi"
+                class="w-full px-3 py-2.5 rounded-lg border border-gray-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-[#0f766e] transition-all outline-none text-sm"
+              />
+            </div>
+
+            <div class="flex gap-4">
+              <div class="w-1/2">
+                <label class="block text-xs font-bold text-gray-700 mb-1 uppercase tracking-wider">Latitude</label>
+                <input
+                  type="number"
+                  step="any"
+                  id="input-lat"
+                  required
+                  placeholder="1.1822"
+                  class="w-full px-3 py-2.5 rounded-lg border border-gray-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-[#0f766e] transition-all outline-none text-sm"
+                />
+              </div>
+              <div class="w-1/2">
+                <label class="block text-xs font-bold text-gray-700 mb-1 uppercase tracking-wider">Longitude</label>
+                <input
+                  type="number"
+                  step="any"
+                  id="input-lng"
+                  required
+                  placeholder="104.3512"
+                  class="w-full px-3 py-2.5 rounded-lg border border-gray-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-[#0f766e] transition-all outline-none text-sm"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-gray-700 mb-1 uppercase tracking-wider">Harga Tiket (Rp)</label>
+              <input
+                type="number"
+                id="input-harga"
+                required
+                placeholder="Contoh: 50000 (ketik 0 jika gratis)"
+                class="w-full px-3 py-2.5 rounded-lg border border-gray-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-[#0f766e] transition-all outline-none text-sm"
+              />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-gray-700 mb-1 uppercase tracking-wider">Kategori</label>
+              <select id="input-kategori" class="w-full px-3 py-2.5 rounded-lg border border-gray-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-[#0f766e] transition-all outline-none text-sm cursor-pointer">
+                <option value="pantai">Pantai</option>
+                <option value="alam">Alam (Hutan/Gurun/Taman)</option>
+                <option value="budaya">Budaya (Sejarah/Religi)</option>
+                <option value="kuliner">Kuliner (Resto/Kelong)</option>
+              </select>
+            </div>
+
+            <div class="pt-2 flex flex-col gap-2">
+              <!-- <button type="submit" id="btn-simpan" class="w-full bg-[#0f766e] hover:bg-teal-700 text-white font-bold py-3 rounded-lg transition-all shadow-md shadow-teal-700/20 text-sm">
+                <i class="fa-solid fa-floppy-disk mr-1.5"></i> Simpan ke Database
+              </button> -->
+
+              <!-- <button type="button" id="btn-batal" onclick="batalkanEdit()" class="hidden w-full bg-white hover:bg-gray-50 text-gray-600 border border-gray-200 font-bold py-2.5 rounded-lg transition-all text-sm">Batalkan Perubahan</button> -->
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-gray-700 mb-2 mt-2 uppercase tracking-wider text-end">URL Gambar (Link Foto)</label>
+              <!-- <input
+                type="url"
+                id="input-gambar"
+                placeholder="Contoh: https://contoh.com/foto.jpg"
+                class="w-full px-3 py-2.5 rounded-lg border border-gray-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-[#0f766e] transition-all outline-none text-sm"
+              /> -->
+              <div class="space-y-3 bg-slate-50 p-3 rounded-lg border border-slate-100">
+                <div>
+                  <label class="block text-xs font-bold text-gray-700 mb-1 uppercase tracking-wider">Opsi 1: URL Gambar Internet</label>
+                  <input type="url" id="input-gambar" placeholder="Contoh: https://contoh.com/foto.jpg" class="w-full px-3 py-2 rounded border border-gray-200 bg-white focus:ring-2 focus:ring-[#0f766e] outline-none text-sm" />
+                </div>
+
+                <div class="flex items-center justify-center w-full">
+                  <hr class="w-full border-gray-200" />
+                  <span class="px-2 text-xs text-gray-400 font-bold">ATAU</span>
+                  <hr class="w-full border-gray-200" />
+                </div>
+
+                <div>
+                  <label class="block text-xs font-bold text-gray-700 mb-1 uppercase tracking-wider">Opsi 2: Unggah Dari Laptop</label>
+                  <input
+                    type="file"
+                    id="input-file"
+                    accept="image/*"
+                    class="w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-teal-50 file:text-teal-700 hover:file:bg-teal-100 transition-all cursor-pointer"
+                  />
+                  <p class="text-[10px] text-gray-400 mt-1">*Jika file diunggah, Opsi 1 (URL) akan diabaikan.</p>
+                </div>
+              </div>
+              <!-- <p class="text-[10px] text-gray-400 mt-1"><i class="fa-solid fa-image mr-1"></i>Salin link gambar dari Google atau Unsplash.</p> -->
+            </div>
+          </form>
+
+          <button type="submit" id="btn-simpan" class="w-full bg-[#0f766e] hover:bg-teal-700 text-white font-bold py-3 rounded-lg transition-all shadow-md shadow-teal-700/20 text-sm mt-4">
+            <i class="fa-solid fa-floppy-disk mr-1.5"></i> Simpan Perubahan
+          </button>
+
+          <button type="button" id="btn-batal" onclick="batalkanEdit()" class="hidden w-full bg-white hover:bg-gray-50 text-gray-600 border border-gray-200 font-bold py-2.5 rounded-lg transition-all text-sm mt-1">Batalkan Perubahan</button>
+        </div>
+      </div>
+
+      <div class="w-full md:w-2/3 flex flex-col gap-4">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-2 flex items-center relative">
+          <i class="fa-solid fa-magnifying-glass absolute left-6 text-gray-400"></i>
+          <input type="text" id="search-table" placeholder="Cari nama destinasi di database..." class="w-full pl-12 pr-4 py-2.5 outline-none text-sm font-medium text-gray-700 bg-transparent" />
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+          <div class="p-6 border-b border-gray-100 flex justify-between items-center">
+            <div>
+              <h2 class="text-lg font-bold text-gray-900"><i class="fa-solid fa-database text-emerald-500 mr-2"></i>Database Bintan Aktif</h2>
+            </div>
+            <span class="bg-emerald-100 text-emerald-700 text-xs font-bold px-3 py-1 rounded-full border border-emerald-200"> Total: <span id="total-item">{{ destinasi|length }}</span> Tempat </span>
+          </div>
+
+          <div class="overflow-x-auto h-[600px] overflow-y-auto relative">
+            <table class="w-full text-sm text-left text-gray-500 relative">
+              <thead class="text-xs text-gray-700 uppercase bg-gray-50 border-b border-gray-100 sticky top-0 z-10 shadow-sm">
+                <tr>
+                  <th scope="col" class="px-6 py-4">Nama Tempat</th>
+                  <th scope="col" class="px-6 py-4">Kategori</th>
+                  <th scope="col" class="px-6 py-4">Harga</th>
+                  <th scope="col" class="px-6 py-4 text-center">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="table-body">
+                {% for dest in destinasi %}
+                <tr class="bg-white border-b hover:bg-slate-50 transition-colors group data-row">
+                  <td class="px-6 py-4 font-bold text-gray-900 destinasi-nama">{{ dest.nama }}</td>
+                  <td class="px-6 py-4 capitalize">
+                    <span class="bg-gray-100 text-gray-600 px-2 py-1 rounded text-xs border border-gray-200">{{ dest.kategori }}</span>
+                  </td>
+                  <td class="px-6 py-4">Rp {{ "{:,.0f}".format(dest.harga).replace(',', '.') }}</td>
+                  <td class="px-6 py-4 text-center whitespace-nowrap">
+                    <button
+                      onclick="siapkanEdit('{{ dest.id }}', '{{ dest.nama | escape }}', '{{ dest.lat }}', '{{ dest.lng }}', '{{ dest.harga }}', '{{ dest.kategori }}', '{{ dest.gambar or '' }}')"
+                      class="text-amber-500 hover:text-amber-700 bg-amber-50 hover:bg-amber-100 p-2 rounded-lg transition-all opacity-50 group-hover:opacity-100 focus:outline-none mr-1"
+                      title="Edit Destinasi"
+                    >
+                      <i class="fa-solid fa-pen-to-square"></i>
+                    </button>
+                    <button
+                      onclick="hapusDestinasi('{{ dest.id }}', '{{ dest.nama | escape }}')"
+                      class="text-rose-500 hover:text-rose-700 bg-rose-50 hover:bg-rose-100 p-2 rounded-lg transition-all opacity-50 group-hover:opacity-100 focus:outline-none"
+                      title="Hapus Destinasi"
+                    >
+                      <i class="fa-solid fa-trash-can"></i>
+                    </button>
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+            <div id="no-result" class="hidden py-10 text-center text-gray-500 w-full">
+              <i class="fa-regular fa-face-frown text-3xl mb-3 text-gray-300"></i>
+              <p>Tidak ada destinasi yang cocok dengan pencarian.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const formDestinasi = document.getElementById("form-destinasi");
+      const btnSimpan = document.getElementById("btn-simpan");
+      const btnBatal = document.getElementById("btn-batal");
+      const alertBox = document.getElementById("alert-box");
+
+      let isEditMode = false;
+
+      // 1. FITUR PENCARIAN LANGSUNG (LIVE SEARCH)
+      document.getElementById("search-table").addEventListener("input", function (e) {
+        const query = e.target.value.toLowerCase();
+        const rows = document.querySelectorAll(".data-row");
+        let visibleCount = 0;
+
+        rows.forEach((row) => {
+          const nama = row.querySelector(".destinasi-nama").textContent.toLowerCase();
+          if (nama.includes(query)) {
+            row.classList.remove("hidden");
+            visibleCount++;
+          } else {
+            row.classList.add("hidden");
+          }
+        });
+
+        // Tampilkan pesan "Tidak ada hasil" jika kosong
+        document.getElementById("no-result").classList.toggle("hidden", visibleCount > 0);
+        document.getElementById("total-item").textContent = visibleCount;
+      });
+
+      // 2. FITUR SIAPKAN EDIT
+      function siapkanEdit(id, nama, lat, lng, harga, kategori, gambar) {
+        // Ubah Mode Formulir
+        isEditMode = true;
+        document.getElementById("form-title").innerHTML = `<i class="fa-solid fa-pen-to-square text-amber-500 mr-2"></i>Edit Destinasi`;
+        document.getElementById("form-subtitle").textContent = "Ubah detail tempat wisata yang sudah ada.";
+        document.getElementById("form-container").classList.add("ring-2", "ring-amber-400", "bg-amber-50/10");
+
+        // Ubah Tombol
+        btnSimpan.innerHTML = `<i class="fa-solid fa-cloud-arrow-up mr-1.5"></i> Perbarui Data`;
+        btnSimpan.className = "w-full bg-amber-500 hover:bg-amber-600 text-white font-bold py-3 rounded-lg transition-all shadow-md mt-2 text-sm";
+        btnBatal.classList.remove("hidden");
+
+        // Isi Data ke Form
+        document.getElementById("input-id").value = id;
+        document.getElementById("input-nama").value = nama;
+        document.getElementById("input-lat").value = lat;
+        document.getElementById("input-lng").value = lng;
+        document.getElementById("input-harga").value = harga;
+        document.getElementById("input-kategori").value = kategori;
+        document.getElementById("input-gambar").value = gambar;
+
+        // Scroll layar kembali ke atas secara halus
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      // 3. FITUR BATALKAN EDIT
+      function batalkanEdit() {
+        isEditMode = false;
+        formDestinasi.reset();
+
+        // Kembalikan Desain Formulir
+        document.getElementById("form-title").innerHTML = `<i class="fa-solid fa-plus-circle text-[#0284c7] mr-2"></i>Tambah Tempat Baru`;
+        document.getElementById("form-subtitle").textContent = "Isi detail di bawah ini agar wisata baru langsung muncul di peta.";
+        document.getElementById("form-container").classList.remove("ring-2", "ring-amber-400", "bg-amber-50/10");
+
+        // Kembalikan Tombol
+        btnSimpan.innerHTML = `<i class="fa-solid fa-floppy-disk mr-1.5"></i> Simpan ke Database`;
+        btnSimpan.className = "w-full bg-[#0f766e] hover:bg-teal-700 text-white font-bold py-3 rounded-lg transition-all shadow-md shadow-teal-700/20 mt-2 text-sm";
+        btnBatal.classList.add("hidden");
+        alertBox.classList.add("hidden");
+
+        document.getElementById("input-id").value = "";
+        document.getElementById("input-gambar").value = "";
+      }
+
+      // 4. KIRIM FORMULIR (TAMBAH / UPDATE) DENGAN FILE UPLOAD
+      formDestinasi.addEventListener("submit", async (e) => {
+        e.preventDefault();
+
+        const originalText = btnSimpan.innerHTML;
+        btnSimpan.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1.5"></i> Menyimpan...';
+        btnSimpan.disabled = true;
+        btnSimpan.classList.add("opacity-70");
+        alertBox.classList.add("hidden");
+
+        // MENGGUNAKAN FORMDATA KARENA ADA UPLOAD FILE
+        const formData = new FormData();
+        formData.append("nama", document.getElementById("input-nama").value);
+        formData.append("lat", document.getElementById("input-lat").value);
+        formData.append("lng", document.getElementById("input-lng").value);
+        formData.append("harga", document.getElementById("input-harga").value);
+        formData.append("kategori", document.getElementById("input-kategori").value);
+        formData.append("gambar_url", document.getElementById("input-gambar").value);
+
+        // Cek apakah admin memilih file gambar dari laptop
+        const fileInput = document.getElementById("input-file");
+        if (fileInput.files.length > 0) {
+          formData.append("gambar_file", fileInput.files[0]);
+        }
+
+        const dest_id = document.getElementById("input-id").value;
+        const endpointUrl = isEditMode ? `/api/admin/edit/${dest_id}` : "/api/admin/tambah";
+        const reqMethod = isEditMode ? "PUT" : "POST";
+
+        try {
+          // HAPUS headers 'Content-Type': 'application/json' karena fetch akan otomatis mengatur multipart/form-data
+          const response = await fetch(endpointUrl, {
+            method: reqMethod,
+            body: formData,
+          });
+
+          const result = await response.json();
+
+          if (response.ok) {
+            alertBox.className = "mb-4 p-3 text-sm rounded-lg font-medium text-center bg-emerald-50 text-emerald-700 border border-emerald-200 block";
+            alertBox.innerHTML = `<i class="fa-solid fa-circle-check mr-1.5"></i> ${result.pesan}`;
+            setTimeout(() => window.location.reload(), 1000);
+          } else {
+            alertBox.className = "mb-4 p-3 text-sm rounded-lg font-medium text-center bg-red-50 text-red-600 border border-red-200 block";
+            alertBox.innerHTML = `<i class="fa-solid fa-circle-exclamation mr-1.5"></i> ${result.pesan}`;
+          }
+        } catch (error) {
+          alertBox.className = "mb-4 p-3 text-sm rounded-lg font-medium text-center bg-red-50 text-red-600 border border-red-200 block";
+          alertBox.innerHTML = `<i class="fa-solid fa-circle-exclamation mr-1.5"></i> Gagal terhubung ke server.`;
+        } finally {
+          btnSimpan.innerHTML = originalText;
+          btnSimpan.disabled = false;
+          btnSimpan.classList.remove("opacity-70");
+        }
+      });
+
+      // 5. FITUR HAPUS
+      async function hapusDestinasi(id, nama) {
+        const konfirmasi = confirm(`Apakah Anda yakin ingin menghapus "${nama}"? \nData yang dihapus akan hilang dari peta secara permanen.`);
+        if (konfirmasi) {
+          try {
+            const response = await fetch(`/api/admin/hapus/${id}`, {
+              method: "DELETE",
+              headers: { "Content-Type": "application/json" },
+            });
+            const result = await response.json();
+
+            if (response.ok) {
+              window.location.reload();
+            } else {
+              alert(`Gagal: ${result.pesan}`);
+            }
+          } catch (error) {
+            alert("Terjadi kesalahan koneksi.");
+          }
+        }
+      }
+    </script>
+  </body>
+</html>
